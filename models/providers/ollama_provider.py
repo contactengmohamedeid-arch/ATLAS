@@ -18,6 +18,8 @@ LLM Response
 ATLAS
 """
 
+# TO RUN THE FILE --> python -m models.providers.ollama_provider
+
 # What happens in an HTTP request :
 # Think of Ollama as a separate application running on your computer. 
 # Your Python code doesn't directly call the model's internal Python functions. Instead, it communicates with Ollama through an API
