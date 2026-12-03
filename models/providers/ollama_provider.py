@@ -38,24 +38,16 @@ from models.base import LLMProvider, Message
 
 class OllamaProvider(LLMProvider):
 
-    def __init__(
-        self,
-        model_name: str,
-        base_url: str = "http://localhost:11434",
-        timeout: float = 120.0,
-    ):
+    def __init__(self , model_name: str , base_url: str = "http://localhost:11434" , timeout: float = 120.0,):
         super().__init__(model_name)
 
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
-    def _build_payload(
-        self,
-        messages: list[Message],
-        temperature: float,
-        max_tokens: int,
-        stream: bool,
-    ) -> dict:
+
+    # Instead of writing the same JSON structure twice, we created one method to build it :
+
+    def _build_payload(self , messages: list[Message] , temperature: float , max_tokens: int , stream: bool, ) -> dict:
         return {
             "model": self.model_name,
             "messages": messages,
@@ -81,6 +73,8 @@ class OllamaProvider(LLMProvider):
             max_tokens=max_tokens,
             stream=False,
         )
+
+
 
         try:
             async with httpx.AsyncClient(
@@ -122,6 +116,9 @@ class OllamaProvider(LLMProvider):
             raise RuntimeError(
                 "Unexpected response structure from Ollama."
             ) from exc
+
+
+
 
     async def stream(
         self,
