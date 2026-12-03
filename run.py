@@ -1,48 +1,39 @@
-import asyncio
 from dotenv import load_dotenv
 
-from models.providers.hf_provider import HuggingFaceProvider
+from models.registry import create_default_registry
 
 
 load_dotenv()
 
 
-async def main():
+def main():
 
-    provider = HuggingFaceProvider(
-        model_name="Qwen/Qwen2.5-7B-Instruct"
+    registry = create_default_registry()
+
+    print("Available providers:")
+    print(registry.available_providers())
+
+    print("\nCreating Ollama provider...")
+
+    provider = registry.create(
+        name="ollama",
+        model_name="llama3.2",
     )
 
-    messages = [
-        {
-            "role": "user",
-            "content": "Explain how Retrieval-Augmented Generation works."
-        }
-    ]
+    print(f"Provider created: {provider.__class__.__name__}")
+    print(f"Model name: {provider.model_name}")
 
-    # Test 1: Normal generation
-    print("\n========== HUGGING FACE GENERATE TEST ==========\n")
+    print("\nCreating Groq provider...")
 
-    response = await provider.generate(
-        messages=messages,
-        temperature=0.7,
-        max_tokens=300,
+    groq = registry.create(
+        name="groq",
+        model_name="openai/gpt-oss-20b",
     )
 
-    print(response)
+    print(f"Provider created: {groq.__class__.__name__}")
 
-    # Test 2: Streaming generation
-    print("\n========== HUGGING FACE STREAM TEST ==========\n")
-
-    async for chunk in provider.stream(
-        messages=messages,
-        temperature=0.7,
-        max_tokens=300,
-    ):
-        print(chunk, end="", flush=True)
-
-    print("\n\n========== TESTS COMPLETED ==========")
+    print("\nRegistry test completed successfully!")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
