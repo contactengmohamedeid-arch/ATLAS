@@ -1,38 +1,55 @@
-from dotenv import load_dotenv
-
-from models.registry import create_default_registry
-
-
-load_dotenv()
+from models.token_counter import TokenCounter
 
 
 def main():
 
-    registry = create_default_registry()
-
-    print("Available providers:")
-    print(registry.available_providers())
-
-    print("\nCreating Ollama provider...")
-
-    provider = registry.create(
-        name="ollama",
-        model_name="llama3.2",
+    counter = TokenCounter(
+        encoding_name="cl100k_base"
     )
 
-    print(f"Provider created: {provider.__class__.__name__}")
-    print(f"Model name: {provider.model_name}")
+    text = "Retrieval-Augmented Generation helps LLMs use external knowledge."
 
-    print("\nCreating Groq provider...")
+    text_tokens = counter.count_text(text)
 
-    groq = registry.create(
-        name="groq",
-        model_name="openai/gpt-oss-20b",
+    messages = [
+        {
+            "role": "system",
+            "content": "You are an AI research assistant."
+        },
+        {
+            "role": "user",
+            "content": "Explain how RAG works."
+        }
+    ]
+
+    message_tokens = counter.count_messages(messages)
+
+    print("========== TOKEN COUNTER TEST ==========")
+
+    print(f"\nText: {text}")
+    print(f"Text tokens: {text_tokens}")
+
+    print(f"\nMessage tokens: {message_tokens}")
+
+    context_window = 8192
+    reserved_output = 1024
+
+    fits = counter.fits_context(
+        input_tokens=message_tokens,
+        context_window=context_window,
+        reserved_output_tokens=reserved_output,
     )
 
-    print(f"Provider created: {groq.__class__.__name__}")
+    remaining = counter.remaining_tokens(
+        input_tokens=message_tokens,
+        context_window=context_window,
+        reserved_output_tokens=reserved_output,
+    )
 
-    print("\nRegistry test completed successfully!")
+    print(f"\nFits context: {fits}")
+    print(f"Remaining tokens: {remaining}")
+
+    print("\n========== TEST COMPLETED ==========")
 
 
 if __name__ == "__main__":
